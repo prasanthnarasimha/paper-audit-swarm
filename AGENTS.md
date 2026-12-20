@@ -27,8 +27,19 @@ Read this file and `config/evaluation.json` **before doing any work**. Follow ev
      (Or `--mode chunks --chunk-size 50` if the paper has no chapters.)
    - Reconcile total PDF pages across `paper/parts/` and verify shared boundary pages are **never** double-counted in the walkthrough.
 
-3. **If `formal_verification.enabled` is `true`:**
-   - Run `python3 scripts/build_formal_graph.py` first against `formal_verification.repo_path` and `formal_verification.target_entry` to produce `formal_graph.json` and `docs/formal-graph.md`.
+3. **Build Dependency Graphs Early — Before or Right After Phase 0 (Before Phase 1):**
+   - **Timing:** If `formal_verification.enabled` is `true`, build the formal/code dependency graph (`formal_graph.json` + `docs/formal-graph.md`) as **one of the very first steps** — either immediately **before** Phase 0 (Primer) or immediately **after** Phase 0 approval and **before** Phase 1 begins — so every worker can jump straight to relevant modules instead of searching blind.
+   - **Normal-size repo:** Run:
+     ```bash
+     python3 scripts/build_formal_graph.py --repo "<repo_path>" --entry "<target_entry>" --mode "<mode>" --out formal_graph.json
+     ```
+     and summarize the chapter-to-file mapping in `docs/formal-graph.md`.
+   - **If the formal repo OR paper is too big — build the graph in phases first before starting Phase 1:**
+     - **Large formal repo / codebase** *(e.g., thousands of files, monorepo, or sparse submodule)*: Do **not** load whole directories into context or check out unnecessary trees. Build the graph in **incremental phases before starting Phase 1**:
+       1. *Pass A (Skeleton):* Index top-level entrypoints, directory tree, and module names only (using sparse checkout or read-only `git ls-tree` / `git show` against the object store).
+       2. *Pass B (Reachable Subtrees by Stage/Chapter):* Scan imports, line counts, and escape hatches one subtree/chapter batch at a time (e.g., Part I tree, Part II tree, companion library trees), writing scratch shards under `scratch/graph_*.json`.
+       3. *Pass C (Merge & Verify):* Merge shards into `formal_graph.json`, run global Kahn DAG cycle detection + reachability from `target_entry`, and publish the chapter-to-file index in `docs/formal-graph.md`.
+     - **Large paper** *(hundreds of pages)*: Read **only** the Table of Contents, Introduction, and chapter boundary pages first to build the **high-level paper phase/dependency graph** in `docs/plan.md`. If needed, draft the chapter-level dependency map in batches before starting Phase 1 — **never** load the entire PDF into context at once.
 
 ---
 
