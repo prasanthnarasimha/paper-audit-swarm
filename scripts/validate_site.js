@@ -40,7 +40,8 @@ let totalLinks = 0;
 const anchorsByFile = new Map();
 
 function collectAnchors(md) {
-  const slugify = app.makeSlugger();
+  const slugPlain = app.makeSlugger();
+  const slugRaw = app.makeSlugger();
   const anchors = new Set();
   const stashed = app.stashProtected(md);
   const tokenRe = new RegExp(stashed.prefix + '(\\d+)END', 'g');
@@ -64,8 +65,8 @@ function collectAnchors(md) {
   for (const line of stashed.text.split('\n')) {
     const m = line.match(/^#{1,6}\s+(.*)$/);
     if (m) {
-      anchors.add(slugify(headingToPlain(m[1])));
-      anchors.add(slugify(m[1].replace(/<[^>]+>/g, '').trim()));
+      anchors.add(slugPlain(headingToPlain(m[1])));
+      anchors.add(slugRaw(m[1].replace(/<[^>]+>/g, '').trim()));
     }
   }
   return anchors;
@@ -86,19 +87,26 @@ for (const page of readyPages) {
   const stripped = stashed.text.replace(/\\\$/g, '');
   if (/```|~~~/.test(stripped)) fail(`Unclosed code fence in ${page.file}`);
   if (/`/.test(stripped)) fail(`Odd/unclosed inline backtick in ${page.file}`);
+  if (/\$/.test(stripped)) fail(`Leftover unescaped $ outside math/code in ${page.file}`);
   const openDetails = (stashed.text.match(/<details\b/gi) || []).length;
   const closeDetails = (stashed.text.match(/<\/details>/gi) || []).length;
   if (openDetails !== closeDetails) {
     fail(`Unbalanced <details> (${openDetails} open vs ${closeDetails} close) in ${page.file}`);
   }
 
-  // Hygiene (only flag file:// outside inline code/fences or explicit policy mentions)
+  // Hygiene (check non-code prose + math tokens so policy mentions in backticks don't false-positive)
   const fileUrlMatches = stashed.text.match(/file:\/\//g) || [];
   if (fileUrlMatches.length > 0) {
     const nonPolicy = stashed.text.split('\n').filter((l) => l.includes('file://') && !/policy|protocol|Zero|redacted|notice/i.test(l));
     if (nonPolicy.length > 0) fail(`Unexpected file:// URL(s) in ${page.file} (${nonPolicy.length})`);
   }
-  if (/\\amalg\b|\\Sha\b/.test(md)) fail(`Unsupported macro (\\amalg or \\Sha) in ${page.file}`);
+  const mathTex = stashed.tokens.filter((t) => t.type === 'math').map((t) => t.tex).join('\n');
+  if (/\\amalg\b|\\Sha\b/.test(stashed.text) || /\\amalg\b|\\Sha\b/.test(mathTex)) {
+    fail(`Unsupported macro (\\amalg or \\Sha) in ${page.file}`);
+  }
+  if (/\\operatorname\b/.test(stashed.text) || /\\operatorname\b/.test(mathTex)) {
+    fail(`GitHub-disallowed macro (\\operatorname — use \\mathrm instead) in ${page.file}`);
+  }
   if (/[ĄĆ♣Ű]/.test(md)) fail(`Likely OCR artifact character in ${page.file}`);
 
   anchorsByFile.set(normRel(page.file), collectAnchors(md));
@@ -114,7 +122,7 @@ for (const page of readyPages) {
       for (const h of ['## Part A', '## Part B', '## Part C', '## Part D']) {
         if (!md.includes(h)) fail(`Template missing "${h}" in ${base}`);
       }
-    } else if (/^formal-audit-.*\.md$/.test(base)) {
+    } else if (/^(?:formal|lean)-audit-.*\.md$/.test(base)) {
       for (const h of ['## Executive Summary', '## Part I', '## Part II', '## Part III', '## Part IV']) {
         if (!md.includes(h)) fail(`Template missing "${h}" in ${base}`);
       }
@@ -136,9 +144,18 @@ for (const filePath of filesToScan) {
   if (!fs.existsSync(filePath)) continue;
   const md = fs.readFileSync(filePath, 'utf8');
   const stashed = app.stashProtected(md);
+  if (filePath === readmePath) {
+    const readmeMathTex = stashed.tokens.filter((t) => t.type === 'math').map((t) => t.tex).join('\n');
+    if (/\\amalg\b|\\Sha\b/.test(stashed.text) || /\\amalg\b|\\Sha\b/.test(readmeMathTex)) {
+      fail('Unsupported macro (\\amalg or \\Sha) in README.md');
+    }
+    if (/\\operatorname\b/.test(stashed.text) || /\\operatorname\b/.test(readmeMathTex)) {
+      fail('GitHub-disallowed macro (\\operatorname — use \\mathrm instead) in README.md');
+    }
+  }
   let m;
   while ((m = linkRe.exec(stashed.text)) !== null) {
-    const href = m[1].trim();
+    const href = m[1].trim().split(/\s+/)[0].replace(/^<|>$/g, '');
     if (/^(?:https?:|mailto:|tel:|data:|#\/)/i.test(href)) continue;
     const [targetRaw, anchor] = href.split('#');
     if (targetRaw && !/\.md$/i.test(targetRaw)) continue;

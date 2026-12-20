@@ -23,6 +23,10 @@ function getArg(flag, fallback) {
 const ROOT = path.resolve(getArg('--dir', path.join(__dirname, '..', 'docs')));
 const HOST = getArg('--host', '0.0.0.0');
 const PORT = Number(getArg('--port', '8000'));
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  console.error(`Invalid --port value: ${getArg('--port', '8000')} (must be an integer 1–65535).`);
+  process.exit(1);
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -45,7 +49,9 @@ function resolveSafe(urlPath) {
   } catch (e) {
     return null;
   }
+  if (clean.includes('\0')) return null;
   if (clean === '/' || clean === '') clean = '/index.html';
+  if (!clean.startsWith('/')) clean = '/' + clean;
   const resolved = path.resolve(ROOT, '.' + clean);
   if (resolved !== ROOT && !resolved.startsWith(ROOT + path.sep)) return null;
   return resolved;
@@ -54,15 +60,19 @@ function resolveSafe(urlPath) {
 const server = http.createServer((req, res) => {
   const reqPath = req.url || '/';
   if (req.method !== 'GET' && req.method !== 'HEAD') {
-    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Length': '18' });
-    res.end('Method Not Allowed');
+    const body = Buffer.from('Method Not Allowed');
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Length': String(body.length) });
+    if (req.method === 'HEAD') res.end();
+    else res.end(body);
     return;
   }
 
   const filePath = resolveSafe(reqPath);
   if (!filePath) {
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Length': '9' });
-    res.end('Forbidden');
+    const body = Buffer.from('Forbidden');
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Length': String(body.length) });
+    if (req.method === 'HEAD') res.end();
+    else res.end(body);
     return;
   }
 

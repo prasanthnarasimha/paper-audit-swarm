@@ -38,14 +38,20 @@ def find_gs() -> Optional[str]:
     return shutil.which("gs") or shutil.which("gswin64c") or shutil.which("gswin32c")
 
 
+def _ps_escape(path_str: str) -> str:
+    """Escape a filesystem path for a PostScript string literal `(...)`."""
+    return path_str.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+
+
 def get_page_count(pdf_path: Path, pypdf_mod, gs_bin: Optional[str]) -> int:
     if pypdf_mod is not None:
         reader = pypdf_mod.PdfReader(str(pdf_path))
         return len(reader.pages)
     if gs_bin is not None:
+        escaped = _ps_escape(pdf_path.as_posix())
         cmd = [
             gs_bin, "-q", "-dNODISPLAY", "-dNOSAFER", "-c",
-            f"({pdf_path.as_posix()}) (r) file runpdfbegin pdfpagecount = quit",
+            f"({escaped}) (r) file runpdfbegin pdfpagecount = quit",
         ]
         res = subprocess.run(cmd, capture_output=True, text=True, check=True)
         for line in res.stdout.strip().splitlines()[::-1]:
@@ -58,8 +64,7 @@ def get_page_count(pdf_path: Path, pypdf_mod, gs_bin: Optional[str]) -> int:
     raise RuntimeError("Could not determine PDF page count (install pypdf or Ghostscript).")
 
 
-def split_range_pypdf(pdf_path: Path, out_path: Path, start: int, end: int, pypdf_mod) -> None:
-    reader = pypdf_mod.PdfReader(str(pdf_path))
+def split_range_pypdf(reader, out_path: Path, start: int, end: int, pypdf_mod) -> None:
     writer = pypdf_mod.PdfWriter()
     for p in range(start - 1, end):
         writer.add_page(reader.pages[p])
@@ -86,6 +91,8 @@ def build_jobs(
         jobs = []
         for idx, item in enumerate(data, 1):
             fname = item.get("filename") or f"{idx:02d}_part.pdf"
+            if Path(fname).name != fname or fname in {".", ".."}:
+                raise ValueError(f"Unsafe filename in chapters JSON (must be a basename): {fname!r}")
             start = int(item["start"])
             end = int(item["end"])
             if start < 1 or end > total_pages or start > end:
@@ -151,8 +158,9 @@ def main() -> int:
 
     args.output.mkdir(parents=True, exist_ok=True)
     if pypdf_mod is not None:
+        reader = pypdf_mod.PdfReader(str(args.input))
         for fname, start, end in jobs:
-            split_range_pypdf(args.input, args.output / fname, start, end, pypdf_mod)
+            split_range_pypdf(reader, args.output / fname, start, end, pypdf_mod)
     else:
         assert gs_bin is not None
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:

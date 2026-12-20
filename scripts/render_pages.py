@@ -52,7 +52,14 @@ def main() -> int:
         print(f"Error: PDF not found: {args.pdf}", file=sys.stderr)
         return 1
 
+    if args.dpi < 36:
+        print(f"Error: --dpi must be >= 36 (got {args.dpi}).", file=sys.stderr)
+        return 1
+
     page_list = parse_pages(args.pages)
+    if not page_list:
+        print("Error: --pages produced an empty page list.", file=sys.stderr)
+        return 1
     args.out.mkdir(parents=True, exist_ok=True)
     stem = args.prefix or args.pdf.stem
 
@@ -65,6 +72,8 @@ def main() -> int:
             f"-sOutputFile={out_file}", str(args.pdf),
         ]
         subprocess.run(cmd, check=True)
+        if not out_file.is_file() or out_file.stat().st_size == 0:
+            raise RuntimeError(f"Ghostscript did not produce output for page {p}: {out_file} (out of range?)")
         print(out_file)
 
     print(f"Rendered {len(page_list)} page(s) at {args.dpi} DPI.")
