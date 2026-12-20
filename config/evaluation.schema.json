@@ -70,6 +70,35 @@
         "require_live_build_note": { "type": "boolean" }
       }
     },
+    "obfuscation_audit": {
+      "type": "object",
+      "description": "Dedicated differential paper-vs-formal/code obfuscation audit detecting obvious decoy detours and lexical camouflage as well as non-obvious structural, opaque-wrapper, architectural, and effectivity obfuscations.",
+      "properties": {
+        "enabled": { "type": "boolean", "description": "When true, run differential paper-vs-formal/code obfuscation auditing alongside formal verification." },
+        "auto_enable_with_formal": { "type": "boolean", "description": "When true, recommend or enable obfuscation auditing whenever formal_verification.enabled is true." },
+        "publish_standalone_report": { "type": "boolean", "description": "When true, publish standalone docs/obfuscation-audit.md (or output_file) using templates/obfuscation-audit.template.md." },
+        "output_file": { "type": "string", "description": "Relative Markdown path for the standalone obfuscation audit report, default 'docs/obfuscation-audit.md'." },
+        "add_reviewer_persona": { "type": "boolean", "description": "When true, auto-inject reviewer_id from config/reviewers/obfuscation-forensics.json into the active review panel regardless of preset or include_philosophy." },
+        "reviewer_id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Reviewer ID to auto-inject from config/reviewers/obfuscation-forensics.json." },
+        "detect_categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "paper_decoy_detours",
+              "lexical_metaphor_renaming",
+              "structural_wrapper_camouflage",
+              "two_proof_architecture_drift",
+              "silent_strength_or_effectivity_swaps",
+              "dead_or_unreachable_scaffolding",
+              "granularity_asymmetry"
+            ]
+          }
+        },
+        "require_rosetta_stone_glossary": { "type": "boolean", "description": "When true, require a Paper-to-Formal Rosetta Stone translation table mapping camouflaged namespaces/identifiers to real concepts." },
+        "flag_deliberate_vs_incidental": { "type": "boolean", "description": "When true, record an evidence-based deliberateness signal separating likely deliberate camouflage from incidental formalization ergonomics." }
+      }
+    },
     "agent_logs": {
       "type": "object",
       "description": "Opt-in archival/publishing of full multi-agent transcripts, reviewer rounds, formal rebuttals, and QA reports when requested by the user.",
@@ -117,7 +146,7 @@
         "name": { "type": "string" },
         "category": {
           "type": "string",
-          "enum": ["technical", "foundational", "empirical", "systems", "security", "philosophical", "domain"]
+          "enum": ["technical", "foundational", "empirical", "systems", "security", "forensics", "philosophical", "domain"]
         },
         "expertise": { "type": "string" },
         "focus_questions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },

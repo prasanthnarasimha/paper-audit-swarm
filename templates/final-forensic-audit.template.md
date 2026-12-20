@@ -48,4 +48,4 @@ flowchart TD
     CLAIM --> GATE2["Gate 2: Live Formal Build / Test Replay"]
 ```
 
-List the exact remaining external steps required for full community certification.
+List the exact remaining external steps required for full community certification. *(If `obfuscation_audit.enabled` is `true`, summarize headline `OBF-*` findings and link to [Obfuscation Audit](obfuscation-audit.md).)*

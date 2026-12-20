@@ -7,7 +7,7 @@ Use ONLY when `formal_verification.enabled` is `true` in `config/evaluation.json
 ## `formal-graph-builder`
 - **Role:** Builds the read-only dependency graph, cycle check, and escape-hatch scan **as one of the very first steps (right before or right after Phase 0 Primer, strictly before Phase 1)** without modifying the target repository.
 - **Steps (Normal-Size Repo):**
-  1. Run `python3 scripts/build_formal_graph.py --repo <repo_path> --entry <target_entry> --mode <mode> --out formal_graph.json`.
+  1. Run `python3 scripts/build_formal_graph.py --repo <repo_path> --entry <target_entry> --mode <mode> --out formal_graph.json` (add `--obfuscation-signals` whenever `obfuscation_audit.enabled` is `true`).
   2. Summarize module/file count, line count, directed edge count, Kahn DAG acyclicity (`0` cycles?), external imports, and raw counts of escape hatches (`sorry`, custom `axiom`, `admit`, `unsafe`, `TODO`, `NotImplementedError`, etc. — distinguishing prose docstrings from real code!).
   3. Publish `docs/formal-graph.md` mapping each paper chapter/phase to its corresponding source directory/modules and providing quick query recipes for other workers.
 - **Phased Graph Building *(For Very Large Repos / Papers — Do This Before Phase 1!)*:**
@@ -27,6 +27,7 @@ Use ONLY when `formal_verification.enabled` is `true` in `config/evaluation.json
   5. `Formalization Gap / Genuine Mismatch` — repo theorem/code differs from the paper's claimed statement or contains a bug.
 - **Mandatory Rules:**
   - Always include a **`> [!IMPORTANT]` Static-Scan vs. Live-Build Caveat Box** stating the exact commit `HEAD`, toolchain version, and whether a live build/test/kernel replay was executed.
+  - When `obfuscation_audit.enabled` is `true`, cross-feed any detected paper decoys, metaphorical namespaces, `opaque` barriers, cross-part import leaks, dead scaffolding, or effectivity swaps as `OBF-*` signals to `rev-obfuscation-forensics` (`prompts/worker-obfuscation-auditor.md`).
   - Answer every Clash D probe **1-to-1** with exact 1-based line citations.
   - Log **errata openly** whenever deeper inspection corrects an earlier audit note.
   - During the Post-Phase-`N` Capstone (**Pass 2 — Technical Rebuttal**), respond candidly to EVERY reviewer `PARTIAL`/`DISAGREE` question with line-cited evidence and explicitly list real limitations (non-constructivity, omitted applications, static-scan gap, Two-Proof Split).

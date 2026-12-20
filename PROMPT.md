@@ -27,3 +27,11 @@ Copy and paste the variant that matches your task after placing your paper in `p
 Append this sentence to any variant above when you want full agent/swarm logs preserved or published:
 
 > Also set `agent_logs.enabled: true` (and `publish_to_site: true` if you want them browsable on GitHub Pages) in `config/evaluation.json`, exporting the requested logs (`board_transcript`, `reviewer_rounds`, `formal_rebuttal`, `extractor_notes`, `qa_reports`, `raw_jsonl`) to `agent_logs.output_dir` with secrets and absolute local / `file://` paths redacted.
+
+---
+
+## Optional Add-On — Differential Paper-vs-Formal Obfuscation Audit
+
+Append this sentence to Variant 3 (or any formal/code-audit run) to actively hunt obvious and non-obvious deliberate obfuscations between the paper and formal repo:
+
+> Also set `obfuscation_audit.enabled: true` in `config/evaluation.json` (auto-injecting `rev-obfuscation-forensics` from `config/reviewers/obfuscation-forensics.json`, even with `include_philosophy: false`). Run `scripts/build_formal_graph.py --obfuscation-signals`, track `OBF-01..OBF-k` across all 7 categories (paper decoys such as Busy-Beaver cutoffs, lexical metaphor renaming, opaque/wrapper camouflage, architecture DAG drift, effectivity swaps, dead scaffolding, granularity asymmetry), strictly separate Soundness Impact from Auditability Impact, and publish `docs/obfuscation-audit.md` (with the Paper-to-Formal Rosetta Stone glossary and reproducible queries) from `templates/obfuscation-audit.template.md`.

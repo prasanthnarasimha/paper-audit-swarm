@@ -48,4 +48,4 @@ Per-phase table + totals (`Solved` / `Reframed` / `Classical Only` / `Open` / `M
 
 ## 5. Candid Concessions & Reproducible Live Verification Commands
 
-List genuine limitations openly, followed by exact copy-paste shell commands to run the live build, test suite, axiom check, or independent kernel replay.
+List genuine limitations openly (plus a brief link to [Obfuscation Audit](obfuscation-audit.md) if `obfuscation_audit.enabled` is `true`), followed by exact copy-paste shell commands to run the live build, test suite, axiom check, or independent kernel replay.

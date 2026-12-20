@@ -9,6 +9,7 @@ Compile one verified dossier covering:
 1. Full paper physical/page accounting and citation/dependency totals.
 2. Per-phase and cumulative risk table (`F1.1–FN.k`).
 3. *(If `formal_verification.enabled`)* Whole-closure trust base, verbatim top-level statement fidelity, `5`-category resolution totals, major refactors, omitted sections, and static-scan vs. live-build caveat.
+4. *(If `obfuscation_audit.enabled`)* Consolidated `OBF-01..OBF-k` summary, Rosetta Stone highlights, telemetry from `build_formal_graph.py --obfuscation-signals`, and draft `docs/obfuscation-audit.md` verdict.
 
 ---
 
@@ -34,4 +35,4 @@ Compile one verified dossier covering:
 > 4. *(If `formal_verification.enabled`)* **LOCKED FINAL Formal / Code Verdict** — *(a) Static Today* AND *(b) Conditional on Live Build/Replay*.
 > 5. **Final Genuine Mistake / Fatal Flaw Ruling** (`NO Genuine Mistake Found` or `Flagged Mistake: ...`) + 1-sentence capstone quote.
 
-Freeze exact tallies in `scratch/standardization_spec.md` before writing `docs/final-forensic-audit.md` and (if enabled) `docs/formal-verdict.md`.
+Freeze exact tallies in `scratch/standardization_spec.md` before writing `docs/final-forensic-audit.md`, `docs/formal-verdict.md` (if enabled), and `docs/obfuscation-audit.md` (if `obfuscation_audit.enabled`).
