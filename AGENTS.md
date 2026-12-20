@@ -35,7 +35,7 @@ Read this file and `config/evaluation.json` **before doing any work**. Follow ev
      ```bash
      python3 scripts/build_formal_graph.py --repo "<repo_path>" --entry "<target_entry>" --mode "<mode>" --out formal_graph.json
      ```
-     (Add `--obfuscation-signals` whenever `obfuscation_audit.enabled` is `true` to capture `opaque` defs, `noncomputable` counts, unreachable modules, granularity stats, and heuristic metaphor-lexicon hits.)
+     (For Lean monorepos, pass `--subdir <relative/subtree>` to preserve full dotted module names, and add `--obfuscation-signals` whenever `obfuscation_audit.enabled` is `true` to capture `opaque` defs, `noncomputable` counts, unreachable modules, granularity stats, elaborator overrides, namespace mismatches, and heuristic metaphor-lexicon hits.)
      and summarize the chapter-to-file mapping in `docs/formal-graph.md`.
    - **If the formal repo OR paper is too big — build the graph in phases first before starting Phase 1:**
      - **Large formal repo / codebase** *(e.g., thousands of files, monorepo, or sparse submodule)*: Do **not** load whole directories into context or check out unnecessary trees. Build the graph in **incremental phases before starting Phase 1**:
