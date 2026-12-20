@@ -31,6 +31,9 @@
   --final-bg: #fef3c7;
   --final-fg: #92400e;
   --final-border: #f59e0b;
+  --log-bg: #f1f5f9;
+  --log-fg: #334155;
+  --log-border: #cbd5e1;
   --planned-bg: #f1f0eb;
   --planned-fg: #6b7280;
   --notice-bg: #fff8e1;
@@ -90,6 +93,9 @@
   --final-bg: #33250c;
   --final-fg: #fcd34d;
   --final-border: #855d17;
+  --log-bg: #1e293b;
+  --log-fg: #cbd5e1;
+  --log-border: #475569;
   --planned-bg: #202630;
   --planned-fg: #8b949e;
   --notice-bg: #2d240f;
@@ -342,6 +348,11 @@ body {
   background: var(--final-bg);
   color: var(--final-fg);
   border: 1px solid var(--final-border);
+}
+.badge-log {
+  background: var(--log-bg);
+  color: var(--log-fg);
+  border: 1px solid var(--log-border);
 }
 .badge-planned {
   background: var(--planned-bg);

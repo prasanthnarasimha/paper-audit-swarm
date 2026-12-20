@@ -36,6 +36,14 @@
     "publish_standalone_verdict": true,
     "require_live_build_note": true
   },
+  "agent_logs": {
+    "enabled": false,
+    "publish_to_site": false,
+    "output_dir": "docs/logs",
+    "include": ["board_transcript", "reviewer_rounds", "formal_rebuttal", "qa_reports"],
+    "format": "markdown",
+    "redact_secrets_and_local_paths": true
+  },
   "orchestration": {
     "execution_mode": "swarm_or_subagents",
     "model_policy": "user_specified",

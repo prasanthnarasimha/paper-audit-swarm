@@ -16,6 +16,7 @@ Read this file and `config/evaluation.json` **before doing any work**. Follow ev
      - Guarantee **at least 1 technical reviewer** remains active so genuine errors are always audited.
    - `failure_analysis`: **Enabled by default even when philosophy is off.** Every phase produces a self-contained failure-mode ledger (`F<p>.1`–`F<p>.k`).
    - `formal_verification`: If `enabled: false`, omit all formal-audit pages and formal-verdict boxes/columns cleanly. If `enabled: true`, activate `formal-graph-builder` and `formal-analyzer`, keep **prose verdict strictly decoupled from formal/code verdict** (*Two-Proof Split*), and publish a standalone `docs/formal-verdict.md` if `publish_standalone_verdict: true`.
+   - `agent_logs`: Opt-in archival (`enabled: false` by default). When the user sets `agent_logs.enabled: true` (or explicitly requests full agent logs), export the items listed in `agent_logs.include` (`board_transcript`, `reviewer_rounds`, `formal_rebuttal`, `extractor_notes`, `qa_reports`, `raw_jsonl`) in `agent_logs.format` (`markdown` | `jsonl` | `both`) to `agent_logs.output_dir`. When `publish_to_site: true`, register exported Markdown logs in `docs/assets/app.js` under group `"Agent Logs"` with `badge: 'Log'`. Always honor `redact_secrets_and_local_paths: true` so no credentials, tokens, or absolute local / `file://` paths are published.
    - `orchestration`: Honor `model_policy` (never switch models without user approval), `pause_after_primer`, `pause_for_compact_between_phases`, and `independent_qa_reviewer`.
 
 2. **Split the PDF first** (do not load the entire PDF into context at once):
@@ -80,6 +81,7 @@ Run **strictly ONE phase at a time**. Never open PDFs from future phases.
    - Track exact **errata/corrections** openly if a later phase corrects an earlier audit finding — never silently overwrite history.
 6. **Publish, Automated QA & Independent Sign-Off:**
    - Update `docs/plan.md`, `docs/index.md`, and `docs/assets/app.js` (canonical single-line relative nav bar, **zero `file://` URLs**).
+   - If `agent_logs.enabled` is `true`, export the phase's requested logs (redacting secrets and local paths) to `agent_logs.output_dir`; if `agent_logs.publish_to_site` is `true`, add Markdown logs to `docs/assets/app.js` under group `"Agent Logs"` with `badge: 'Log'`.
    - Run `node scripts/validate_site.js --strict-templates` — must report **`0` errors**.
    - Run an independent `reviewer` worker (`prompts/worker-core-roles.md`) to spot-check PDFs/PNGs, exact citations, tallies, and rendering hygiene, returning **`APPROVED (0 defects)`** before asking the user to approve and `/compact`.
 
@@ -105,6 +107,7 @@ After all `N` phases are approved:
 ## 5. Non-Negotiable Hygiene Rules
 
 - **Zero `file://` URLs** inside `docs/` or `README.md` (use strictly relative Markdown links).
+- **Redact secrets & local paths in logs:** Whenever `agent_logs.enabled` is `true` and `redact_secrets_and_local_paths` is `true`, strip API keys, tokens, credentials, and absolute filesystem paths before saving or publishing logs.
 - **Math & Mermaid safety:** Quote Mermaid node labels containing `(`, `)`, `<`, `>`, or brackets; avoid unsupported Unicode macros inside KaTeX (wrap Unicode symbols in `\text{...}`); never leave unbalanced `<details>`, odd backticks, or unclosed `$$`/`$`.
 - **Never commit or push** to git unless the user explicitly asks.
 - **Keep active swarms/servers alive** until the user declares the project finished.

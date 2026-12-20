@@ -44,7 +44,9 @@ Use these briefs when delegating work to parallel subagents or swarm workers. Re
 
 ## `publisher`
 - **Role:** Updates `docs/assets/app.js`, `docs/index.md`, nav bars, and runs `node scripts/validate_site.js --strict-templates`.
-- **Rules:** Report exact pass/fail metrics (`PAGES` count, `stashProtected` token count & `0` leftovers, link/anchor count & `0` errors, hygiene counts, template conformance).
+- **Rules:**
+  - Report exact pass/fail metrics (`PAGES` count, `stashProtected` token count & `0` leftovers, link/anchor count & `0` errors, hygiene counts, template conformance).
+  - If `agent_logs.enabled` is `true`, export the configured log categories (`agent_logs.include`) in `agent_logs.format` into `agent_logs.output_dir` (redacting secrets and absolute local / `file://` paths when `redact_secrets_and_local_paths` is `true`). If `agent_logs.publish_to_site` is `true`, register exported Markdown logs in `docs/assets/app.js` under group `"Agent Logs"` with `badge: 'Log'`.
 
 ---
 

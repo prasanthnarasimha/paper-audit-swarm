@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Paper Evaluation & Audit Configuration",
   "type": "object",
-  "required": ["paper", "audience", "review_panel", "failure_analysis", "formal_verification", "orchestration", "site"],
+  "required": ["paper", "audience", "review_panel", "failure_analysis", "formal_verification", "agent_logs", "orchestration", "site"],
   "properties": {
     "$schema": { "type": "string" },
     "paper": {
@@ -68,6 +68,24 @@
         "target_entry": { "type": "string" },
         "publish_standalone_verdict": { "type": "boolean" },
         "require_live_build_note": { "type": "boolean" }
+      }
+    },
+    "agent_logs": {
+      "type": "object",
+      "description": "Opt-in archival/publishing of full multi-agent transcripts, reviewer rounds, formal rebuttals, and QA reports when requested by the user.",
+      "properties": {
+        "enabled": { "type": "boolean", "description": "When true, export selected agent logs into output_dir." },
+        "publish_to_site": { "type": "boolean", "description": "When true (and enabled is true), register exported Markdown logs in docs/assets/app.js under group 'Agent Logs' with badge 'Log'." },
+        "output_dir": { "type": "string", "description": "Relative directory for exported logs, e.g. 'docs/logs' or 'logs'." },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["board_transcript", "reviewer_rounds", "formal_rebuttal", "extractor_notes", "qa_reports", "raw_jsonl"]
+          }
+        },
+        "format": { "type": "string", "enum": ["markdown", "jsonl", "both"] },
+        "redact_secrets_and_local_paths": { "type": "boolean", "description": "Strip API keys, tokens, credentials, and absolute local filesystem / file:// paths before saving or publishing." }
       }
     },
     "orchestration": {

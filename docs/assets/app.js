@@ -439,7 +439,9 @@
                 ? 'badge-formal'
                 : (item.badge === 'Verdict'
                   ? 'badge-verdict'
-                  : (item.badge === 'Final' ? 'badge-final' : 'badge-ready'))));
+                  : (item.badge === 'Final'
+                    ? 'badge-final'
+                    : (item.badge === 'Log' ? 'badge-log' : 'badge-ready')))));
           var badge = item.badge
             ? '<span class="nav-badge ' + badgeCls + '">' + escapeHtml(item.badge) + '</span>'
             : '';

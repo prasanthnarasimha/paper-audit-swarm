@@ -19,3 +19,11 @@ Copy and paste the variant that matches your task after placing your paper in `p
 ## Variant 3 — Paper + Formal Proof / Codebase Dual Audit (e.g., Lean 4, Coq, ML Repo)
 
 > Read `AGENTS.md` and `config/evaluation.json` with `formal_verification.enabled: true` (`mode`, `repo_path`, `target_entry`, `publish_standalone_verdict: true`). First split the PDF in `paper/`, create `docs/plan.md`, and build the formal/code dependency graph (`formal_graph.json` + `docs/formal-graph.md`) via `scripts/build_formal_graph.py` **before or right after Phase 0 (Primer) and strictly before Phase 1** — if the paper or formal repo is very large, build the graph **in phases/batches first** (skeleton → subtree shards → merged DAG) rather than loading everything into context at once. Deliver **Phase 0 (Primer)** and stop for my approval. For each phase, keep the **prose verdict strictly decoupled from the formal/code verdict** (*Two-Proof Split*), cross-check every `F<p>.k` risk directly against exact 1-based source line numbers (clearly distinguishing static scan vs. live build/tests), and at the end run the 3-pass adjudication (`PostN-R1` → `PostN-Formal-Response` → `PostN-R2`) publishing both `docs/final-forensic-audit.md` and standalone `docs/formal-verdict.md`.
+
+---
+
+## Optional Add-On — Include Full Agent Logs
+
+Append this sentence to any variant above when you want full agent/swarm logs preserved or published:
+
+> Also set `agent_logs.enabled: true` (and `publish_to_site: true` if you want them browsable on GitHub Pages) in `config/evaluation.json`, exporting the requested logs (`board_transcript`, `reviewer_rounds`, `formal_rebuttal`, `extractor_notes`, `qa_reports`, `raw_jsonl`) to `agent_logs.output_dir` with secrets and absolute local / `file://` paths redacted.
