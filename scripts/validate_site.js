@@ -104,6 +104,9 @@ for (const page of readyPages) {
   if (/\\amalg\b|\\Sha\b/.test(stashed.text) || /\\amalg\b|\\Sha\b/.test(mathTex)) {
     fail(`Unsupported macro (\\amalg or \\Sha) in ${page.file}`);
   }
+  if (/\\operatorname\b/.test(stashed.text) || /\\operatorname\b/.test(mathTex)) {
+    fail(`GitHub-disallowed macro (\\operatorname — use \\mathrm instead) in ${page.file}`);
+  }
   if (/[ĄĆ♣Ű]/.test(md)) fail(`Likely OCR artifact character in ${page.file}`);
 
   anchorsByFile.set(normRel(page.file), collectAnchors(md));
@@ -141,6 +144,15 @@ for (const filePath of filesToScan) {
   if (!fs.existsSync(filePath)) continue;
   const md = fs.readFileSync(filePath, 'utf8');
   const stashed = app.stashProtected(md);
+  if (filePath === readmePath) {
+    const readmeMathTex = stashed.tokens.filter((t) => t.type === 'math').map((t) => t.tex).join('\n');
+    if (/\\amalg\b|\\Sha\b/.test(stashed.text) || /\\amalg\b|\\Sha\b/.test(readmeMathTex)) {
+      fail('Unsupported macro (\\amalg or \\Sha) in README.md');
+    }
+    if (/\\operatorname\b/.test(stashed.text) || /\\operatorname\b/.test(readmeMathTex)) {
+      fail('GitHub-disallowed macro (\\operatorname — use \\mathrm instead) in README.md');
+    }
+  }
   let m;
   while ((m = linkRe.exec(stashed.text)) !== null) {
     const href = m[1].trim().split(/\s+/)[0].replace(/^<|>$/g, '');
