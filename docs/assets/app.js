@@ -441,7 +441,9 @@
                   ? 'badge-verdict'
                   : (item.badge === 'Final'
                     ? 'badge-final'
-                    : (item.badge === 'Log' ? 'badge-log' : 'badge-ready')))));
+                    : (item.badge === 'Log'
+                      ? 'badge-log'
+                      : ((item.badge === 'Forensics' || item.badge === 'Obfuscation') ? 'badge-forensics' : 'badge-ready'))))));
           var badge = item.badge
             ? '<span class="nav-badge ' + badgeCls + '">' + escapeHtml(item.badge) + '</span>'
             : '';

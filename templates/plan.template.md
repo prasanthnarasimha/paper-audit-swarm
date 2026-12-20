@@ -50,6 +50,7 @@ flowchart TD
   - Debate (`docs/phase-XX-debate.md`): 5-section template (`## 1`–`## 5`) + optional Formal Verification Verdict Summary box.
   - Failure Analysis (`docs/phase-XX-failure-analysis.md`): 4-part template (`Part A`–`Part D`) + optional Part D Formal Verdict columns.
   - Formal Audit (`docs/formal-audit-phase-XX.md`, if enabled): 5-section template (`Executive Summary` + `Part I`–`Part IV`).
+  - Obfuscation Audit (`docs/obfuscation-audit.md`, if `obfuscation_audit.enabled`): 6-section template (`## 1`–`## 6`) tracking `OBF-01..OBF-k` and the Rosetta Stone glossary.
 
 ---
 

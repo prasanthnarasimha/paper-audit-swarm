@@ -34,6 +34,9 @@
   --log-bg: #f1f5f9;
   --log-fg: #334155;
   --log-border: #cbd5e1;
+  --forensics-bg: #fce7f3;
+  --forensics-fg: #9d174d;
+  --forensics-border: #f9a8d4;
   --planned-bg: #f1f0eb;
   --planned-fg: #6b7280;
   --notice-bg: #fff8e1;
@@ -96,6 +99,9 @@
   --log-bg: #1e293b;
   --log-fg: #cbd5e1;
   --log-border: #475569;
+  --forensics-bg: #361626;
+  --forensics-fg: #f9a8d4;
+  --forensics-border: #831843;
   --planned-bg: #202630;
   --planned-fg: #8b949e;
   --notice-bg: #2d240f;
@@ -353,6 +359,11 @@ body {
   background: var(--log-bg);
   color: var(--log-fg);
   border: 1px solid var(--log-border);
+}
+.badge-forensics, .badge-obfuscation {
+  background: var(--forensics-bg);
+  color: var(--forensics-fg);
+  border: 1px solid var(--forensics-border);
 }
 .badge-planned {
   background: var(--planned-bg);

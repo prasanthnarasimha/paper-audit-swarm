@@ -9,7 +9,8 @@ Before launching a round:
 1. Load `config/reviewers/<preset>.json`.
 2. Drop any reviewer with `category == "philosophical"` when `review_panel.include_philosophy == false`.
 3. Drop any ID in `review_panel.disabled_reviewers` and append `review_panel.extra_reviewers`.
-4. Use the active preset's `verdict_scale` verbatim.
+4. If `obfuscation_audit.enabled == true` and `obfuscation_audit.add_reviewer_persona == true`, auto-append `obfuscation_audit.reviewer_id` (default `rev-obfuscation-forensics`) from `config/reviewers/obfuscation-forensics.json` (do NOT drop it when `include_philosophy == false`, because its category is `"forensics"`).
+5. Use the active preset's `verdict_scale` verbatim (and let `rev-obfuscation-forensics` additionally record its obfuscation severity rating from `obfuscation-forensics.json`).
 
 ---
 

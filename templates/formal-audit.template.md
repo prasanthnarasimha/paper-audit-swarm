@@ -49,4 +49,4 @@ Exact module count, line count, directed import edges, cycle check (`is_dag`), e
 
 ## Part IV — Implications & Capstone Links
 
-Document any **errata/corrections** to earlier audits, open caveats for the next phase, and links to **[Formal Verdict](formal-verdict.md)** and **[Final Forensic Audit](final-forensic-audit.md)**.
+Document any **errata/corrections** to earlier audits, open caveats for the next phase, any new/updated `OBF-*` signals *(if `obfuscation_audit.enabled` — see [Obfuscation Audit](obfuscation-audit.md))*, and links to **[Formal Verdict](formal-verdict.md)** and **[Final Forensic Audit](final-forensic-audit.md)**.

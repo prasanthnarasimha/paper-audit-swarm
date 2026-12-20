@@ -36,6 +36,25 @@
     "publish_standalone_verdict": true,
     "require_live_build_note": true
   },
+  "obfuscation_audit": {
+    "enabled": false,
+    "auto_enable_with_formal": true,
+    "publish_standalone_report": true,
+    "output_file": "docs/obfuscation-audit.md",
+    "add_reviewer_persona": true,
+    "reviewer_id": "rev-obfuscation-forensics",
+    "detect_categories": [
+      "paper_decoy_detours",
+      "lexical_metaphor_renaming",
+      "structural_wrapper_camouflage",
+      "two_proof_architecture_drift",
+      "silent_strength_or_effectivity_swaps",
+      "dead_or_unreachable_scaffolding",
+      "granularity_asymmetry"
+    ],
+    "require_rosetta_stone_glossary": true,
+    "flag_deliberate_vs_incidental": true
+  },
   "agent_logs": {
     "enabled": false,
     "publish_to_site": false,

@@ -30,7 +30,10 @@ if (!fs.existsSync(appPath)) {
 }
 const app = require(appPath);
 const readyPages = app.PAGES.filter((p) => p.status === 'ready');
-const pageByFile = new Map(app.PAGES.map((p) => [path.basename(p.file), p]));
+function normRel(p) {
+  return String(p || '').replace(/\\/g, '/').replace(/^\.\//, '');
+}
+const pageByFile = new Map(app.PAGES.map((p) => [normRel(p.file), p]));
 
 let totalTokens = 0;
 let totalLinks = 0;
@@ -40,9 +43,30 @@ function collectAnchors(md) {
   const slugify = app.makeSlugger();
   const anchors = new Set();
   const stashed = app.stashProtected(md);
+  const tokenRe = new RegExp(stashed.prefix + '(\\d+)END', 'g');
+  function headingToPlain(raw) {
+    return raw
+      .replace(tokenRe, (_, idx) => {
+        const tok = stashed.tokens[Number(idx)];
+        if (!tok) return '';
+        if (tok.type === 'codespan') return tok.code;
+        if (tok.type === 'math') {
+          return tok.tex
+            .replace(/\\(?:mathbb|mathrm|mathcal|operatorname|text)\{([^}]*)\}/g, '$1')
+            .replace(/\\[a-zA-Z]+/g, '')
+            .replace(/[{}^_]/g, '');
+        }
+        return '';
+      })
+      .replace(/<[^>]+>/g, '')
+      .trim();
+  }
   for (const line of stashed.text.split('\n')) {
     const m = line.match(/^#{1,6}\s+(.*)$/);
-    if (m) anchors.add(slugify(m[1].replace(/<[^>]+>/g, '').trim()));
+    if (m) {
+      anchors.add(slugify(headingToPlain(m[1])));
+      anchors.add(slugify(m[1].replace(/<[^>]+>/g, '').trim()));
+    }
   }
   return anchors;
 }
@@ -62,22 +86,22 @@ for (const page of readyPages) {
   const stripped = stashed.text.replace(/\\\$/g, '');
   if (/```|~~~/.test(stripped)) fail(`Unclosed code fence in ${page.file}`);
   if (/`/.test(stripped)) fail(`Odd/unclosed inline backtick in ${page.file}`);
-  const openDetails = (md.match(/<details\b/gi) || []).length;
-  const closeDetails = (md.match(/<\/details>/gi) || []).length;
+  const openDetails = (stashed.text.match(/<details\b/gi) || []).length;
+  const closeDetails = (stashed.text.match(/<\/details>/gi) || []).length;
   if (openDetails !== closeDetails) {
     fail(`Unbalanced <details> (${openDetails} open vs ${closeDetails} close) in ${page.file}`);
   }
 
-  // Hygiene
-  const fileUrlCount = (md.match(/file:\/\//g) || []).length;
-  if (fileUrlCount > 0) {
-    const nonPolicy = md.split('\n').filter((l) => l.includes('file://') && !/policy|protocol|Zero `file:\/\/`/i.test(l));
+  // Hygiene (only flag file:// outside inline code/fences or explicit policy mentions)
+  const fileUrlMatches = stashed.text.match(/file:\/\//g) || [];
+  if (fileUrlMatches.length > 0) {
+    const nonPolicy = stashed.text.split('\n').filter((l) => l.includes('file://') && !/policy|protocol|Zero|redacted|notice/i.test(l));
     if (nonPolicy.length > 0) fail(`Unexpected file:// URL(s) in ${page.file} (${nonPolicy.length})`);
   }
   if (/\\amalg\b|\\Sha\b/.test(md)) fail(`Unsupported macro (\\amalg or \\Sha) in ${page.file}`);
   if (/[ĄĆ♣Ű]/.test(md)) fail(`Likely OCR artifact character in ${page.file}`);
 
-  anchorsByFile.set(path.basename(filePath), collectAnchors(md));
+  anchorsByFile.set(normRel(page.file), collectAnchors(md));
 
   // Optional strict template checks
   if (STRICT) {
@@ -92,6 +116,10 @@ for (const page of readyPages) {
       }
     } else if (/^formal-audit-.*\.md$/.test(base)) {
       for (const h of ['## Executive Summary', '## Part I', '## Part II', '## Part III', '## Part IV']) {
+        if (!md.includes(h)) fail(`Template missing "${h}" in ${base}`);
+      }
+    } else if (base === 'obfuscation-audit.md') {
+      for (const h of ['## 1.', '## 2.', '## 3.', '## 4.', '## 5.', '## 6.']) {
         if (!md.includes(h)) fail(`Template missing "${h}" in ${base}`);
       }
     }
@@ -123,14 +151,16 @@ for (const filePath of filesToScan) {
       fail(`Broken link "${href}" in ${path.relative(ROOT, filePath)}`);
       continue;
     }
-    const base = path.basename(targetPath);
-    if (path.dirname(targetPath) === DOCS) {
-      const pageEntry = pageByFile.get(base);
+    const relToDocs = normRel(path.relative(DOCS, targetPath));
+    const inDocs = !relToDocs.startsWith('../') && relToDocs !== '..';
+    if (inDocs) {
+      const pageEntry = pageByFile.get(relToDocs);
       if (!pageEntry) fail(`Unrouted docs link "${href}" in ${path.relative(ROOT, filePath)}`);
       else if (pageEntry.status !== 'ready') fail(`Link to non-ready page "${href}" in ${path.relative(ROOT, filePath)}`);
     }
     if (anchor) {
-      const anchors = anchorsByFile.get(base) || collectAnchors(fs.readFileSync(targetPath, 'utf8'));
+      const anchorKey = inDocs ? relToDocs : path.resolve(targetPath);
+      const anchors = anchorsByFile.get(anchorKey) || collectAnchors(fs.readFileSync(targetPath, 'utf8'));
       if (!anchors.has(anchor) && !anchors.has(app.makeSlugger()(anchor))) {
         fail(`Broken anchor "${href}" in ${path.relative(ROOT, filePath)}`);
       }
