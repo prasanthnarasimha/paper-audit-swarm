@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paper Evaluation & Audit Configuration",
+  "type": "object",
+  "required": ["paper", "audience", "review_panel", "failure_analysis", "formal_verification", "orchestration", "site"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "paper": {
+      "type": "object",
+      "required": ["title", "pdf_path", "parts_dir"],
+      "properties": {
+        "title": { "type": "string" },
+        "authors": { "type": "string" },
+        "domain": { "type": "string", "description": "e.g., mathematics, cs, ml, physics, cryptography, economics" },
+        "pdf_path": { "type": "string" },
+        "parts_dir": { "type": "string" },
+        "split_mode": { "type": "string", "enum": ["auto", "chapters", "chunks", "parts"] },
+        "max_pages_per_subchunk": { "type": "integer", "minimum": 10 },
+        "visual_png_verification": { "type": "boolean" }
+      }
+    },
+    "audience": {
+      "type": "object",
+      "properties": {
+        "assumed_background": { "type": "string" },
+        "self_sufficient": { "type": "boolean" },
+        "define_jargon_on_first_use": { "type": "boolean" }
+      }
+    },
+    "review_panel": {
+      "type": "object",
+      "required": ["preset", "include_philosophy", "rounds"],
+      "properties": {
+        "preset": {
+          "type": "string",
+          "description": "Filename (without .json) inside config/reviewers/, e.g., minimal-technical, math-technical, math-philosophy-16, cs-ml-systems, physics-science, or custom."
+        },
+        "include_philosophy": {
+          "type": "boolean",
+          "description": "When false, reviewers with category 'philosophical' are skipped automatically."
+        },
+        "rounds": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "cumulative_memory": { "type": "boolean" },
+        "extra_reviewers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reviewer" }
+        },
+        "disabled_reviewers": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "failure_analysis": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "plain_english_toy_examples": { "type": "boolean" },
+        "track_across_phases": { "type": "boolean" }
+      }
+    },
+    "formal_verification": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["none", "lean4", "coq", "isabelle", "codebase"] },
+        "repo_path": { "type": "string" },
+        "target_entry": { "type": "string" },
+        "publish_standalone_verdict": { "type": "boolean" },
+        "require_live_build_note": { "type": "boolean" }
+      }
+    },
+    "orchestration": {
+      "type": "object",
+      "properties": {
+        "execution_mode": { "type": "string", "enum": ["swarm_or_subagents", "single_agent"] },
+        "model_policy": { "type": "string" },
+        "pause_after_primer": { "type": "boolean" },
+        "pause_for_compact_between_phases": { "type": "boolean" },
+        "independent_qa_reviewer": { "type": "boolean" }
+      }
+    },
+    "site": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "github_pages_dir": { "type": "string" },
+        "enforce_canonical_templates": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "reviewer": {
+      "type": "object",
+      "required": ["id", "name", "category", "expertise", "focus_questions"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": ["technical", "foundational", "empirical", "systems", "security", "philosophical", "domain"]
+        },
+        "expertise": { "type": "string" },
+        "focus_questions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "model_tier": { "type": "string", "enum": ["fast", "standard", "high"] }
+      }
+    }
+  }
+}

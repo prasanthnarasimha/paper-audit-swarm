@@ -1,0 +1,141 @@
+{
+  "preset": "math-philosophy-16",
+  "description": "Optional full 16-tradition mathematical-philosophy council (7 classical/cultural + 9 modern/foundational schools), modeled on the BSD walkthrough council. Set include_philosophy: true in config/evaluation.json to activate.",
+  "verdict_scale": [
+    "Accept",
+    "Conditional Accept",
+    "Suspend Judgment",
+    "Reject as Constructive Proof",
+    "Reject — Potential Flaw"
+  ],
+  "reviewers": [
+    {
+      "id": "bee-indian-math",
+      "name": "Indian Mathematics (Kerala / Brahmagupta / Ramanujan)",
+      "category": "philosophical",
+      "expertise": "Explicit algorithmic demonstration (upapatti), series acceleration, exact finite prototypes, and constructive verification.",
+      "focus_questions": ["Does the argument furnish an illuminating, explicit upapatti or only classical existence?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-chinese-math",
+      "name": "Chinese Mathematics (Liu Hui / Qin Jiushao / Wu)",
+      "category": "philosophical",
+      "expertise": "Algorithmic elimination (fangcheng), CRT/congruence balancing, ledger accountability, and constructive procedures.",
+      "focus_questions": ["Do all algorithmic tables, congruences, and termination conditions balance exactly?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-french-bourbaki",
+      "name": "French Bourbaki–Serre School",
+      "category": "philosophical",
+      "expertise": "Axiomatic precision, clean architecture, exact sequences, canonical definitions, and line-by-line rigor.",
+      "focus_questions": ["Are definitions canonical, notation unambiguous, and every theorem stated with exact hypotheses?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-greek-plato-pyth",
+      "name": "Greek Platonic / Pythagorean Tradition",
+      "category": "philosophical",
+      "expertise": "Geometric/harmonic necessity, structural forms, commensurability, and distinction between exact proof and heuristic shadow.",
+      "focus_questions": ["Does the proof reveal intrinsic geometric/harmonic necessity rather than ad hoc bounds?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-roman-pragmatist",
+      "name": "Roman Pragmatist (Firmitas / Engineering)",
+      "category": "philosophical",
+      "expertise": "Load-bearing stress tests, pragmatic robustness, fault isolation, and clean separation of finished arches from scaffolding.",
+      "focus_questions": ["Do the load-bearing estimates survive stress tests even if auxiliary prose is rough?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-indian-philo",
+      "name": "Indian Philosophy (Nyaya / Madhyamika)",
+      "category": "philosophical",
+      "expertise": "Epistemic warrant (pramana), circularity (anyonyasraya), unestablished basis (asrayasiddha), and fallacy taxonomy (hetvabhasa).",
+      "focus_questions": ["Is any premise circular, unestablished, or dependent on unverified testimony?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-islamic-golden",
+      "name": "Islamic Golden Age (al-Khwarizmi / Ibn al-Haytham)",
+      "category": "philosophical",
+      "expertise": "Algebraic restoration (al-jabr), explicit verification, and methodical doubt (shakk).",
+      "focus_questions": ["Does methodical doubt expose any unverified step in algebraic manipulations or reductions?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-grothendieck",
+      "name": "Grothendieck School",
+      "category": "foundational",
+      "expertise": "Functoriality, universal properties, categorical lifting, universe caps, and conceptual simplification.",
+      "focus_questions": ["Are universe levels capped properly, and can heavy casework be explained via a universal property?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-langlands",
+      "name": "Langlands / Automorphic School",
+      "category": "foundational",
+      "expertise": "L-functions, Euler factors at bad primes, modularity, explicit formulas, and refined invariants.",
+      "focus_questions": ["Do all local factors, conductors, and global analytic properties match standard conventions?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-godel",
+      "name": "Godel / Model Theory & Conservativity",
+      "category": "foundational",
+      "expertise": "Nonstandard analysis, internal vs. external sets, ZFC conservativity, overspill, and reverse-math strength.",
+      "focus_questions": ["Are internal/external boundaries strictly respected, and what is the proof-theoretic strength?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-intuitionist",
+      "name": "Intuitionist / Constructive (Brouwer / Bishop)",
+      "category": "foundational",
+      "expertise": "Constructive witnesses, avoidance of excluded middle/choice/compactness, and effective moduli.",
+      "focus_questions": ["Does the proof construct an explicit witness or rely on non-constructive choice/fixed-point principles?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-hilbert-formal",
+      "name": "Hilbert / Proof-Assistant Formalism",
+      "category": "foundational",
+      "expertise": "Machine-checkable derivations, type/binder hygiene, exact axiom bases, and kernel replay standards.",
+      "focus_questions": ["Can every binder, type coercion, and implicit hypothesis be checked mechanically without sorry or extra axioms?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-computability",
+      "name": "Computability & Complexity",
+      "category": "technical",
+      "expertise": "Decidability, halting cutoffs, oracles, explicit runtime/height bounds, and effective termination.",
+      "focus_questions": ["Do halting or oracle steps hide uncomputable functions or lack explicit bounds?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-probability-geo",
+      "name": "Probability, Optimal Transport & Metric Geometry",
+      "category": "technical",
+      "expertise": "Pair vs. joint laws, concentration/tail bounds, CAT(0)/Moreau convexity, and measure-theoretic rigor.",
+      "focus_questions": ["Do probabilistic arguments avoid assuming unproved joint laws or ignoring tail/uniformity terms?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-arakelov-dioph",
+      "name": "Arakelov & Diophantine Heights",
+      "category": "technical",
+      "expertise": "Height bounds, denominators, ramification, bad primes, discriminant averages, and explicit constants.",
+      "focus_questions": ["Do height/denominator constants remain strictly independent of variables meant to scale to infinity?"],
+      "model_tier": "standard"
+    },
+    {
+      "id": "bee-wittgenstein-lakatos",
+      "name": "Wittgenstein / Lakatos / Falsifiability",
+      "category": "philosophical",
+      "expertise": "Proofs and refutations, hidden lemmas, concept-stretching, immunization strategies, and falsifiable tests.",
+      "focus_questions": ["Where are definitions stretched or opaque constants immunizing claims against refutation?"],
+      "model_tier": "standard"
+    }
+  ]
+}

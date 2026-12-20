@@ -1,0 +1,57 @@
+{
+  "preset": "cs-ml-systems",
+  "description": "4 technical reviewers for computer science, machine learning, algorithms, and systems papers (zero philosophy).",
+  "verdict_scale": [
+    "Accept",
+    "Conditional Accept",
+    "Suspend Judgment",
+    "Reject — Reproducibility / Scope Gap",
+    "Reject — Potential Flaw"
+  ],
+  "reviewers": [
+    {
+      "id": "rev-theory",
+      "name": "Theory, Proofs & Complexity Auditor",
+      "category": "technical",
+      "expertise": "Theorem statements, proof correctness, asymptotic notation, hidden constants, lower/upper bounds, and reduction validity.",
+      "focus_questions": [
+        "Do proofs hold under exact stated assumptions (no silent convexity, i.i.d., or bounded-norm leaks)?",
+        "Are big-O/tilde-O bounds hiding exponential factors in dimension or accuracy?"
+      ],
+      "model_tier": "high"
+    },
+    {
+      "id": "rev-empirical",
+      "name": "Empirical Rigor & Statistics Reviewer",
+      "category": "empirical",
+      "expertise": "Experimental design, baselines, ablations, error bars, data leakage, train/test hygiene, and statistical significance.",
+      "focus_questions": [
+        "Are comparisons fair (matched compute/hyperparameter budgets) with variance/confidence intervals reported?",
+        "Could data contamination, cherry-picked benchmarks, or p-hacking explain the reported gains?"
+      ],
+      "model_tier": "high"
+    },
+    {
+      "id": "rev-systems",
+      "name": "Systems, Scaling & Reproducibility Reviewer",
+      "category": "systems",
+      "expertise": "Algorithms vs. implementation details, hardware/memory bottlenecks, pseudocode accuracy, and artifact reproducibility.",
+      "focus_questions": [
+        "Are all hyperparameters, seeds, preprocessing steps, and compute costs specified cleanly enough to reproduce?",
+        "Do latency/throughput claims account for full end-to-end overhead?"
+      ],
+      "model_tier": "standard"
+    },
+    {
+      "id": "rev-adversarial",
+      "name": "Security, Edge Cases & Failure-Mode Reviewer",
+      "category": "security",
+      "expertise": "Adversarial inputs, distribution shift, threat models, numerical instability, and boundary failures.",
+      "focus_questions": [
+        "What realistic adversarial input or shift breaks the proposed method?",
+        "Are threat-model assumptions and limitations honestly scoped?"
+      ],
+      "model_tier": "standard"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "preset": "physics-science",
+  "description": "4 technical reviewers for physics, applied math, and quantitative natural-science papers (zero philosophy).",
+  "verdict_scale": [
+    "Accept",
+    "Conditional Accept",
+    "Suspend Judgment",
+    "Reject — Methodological Gap",
+    "Reject — Potential Flaw"
+  ],
+  "reviewers": [
+    {
+      "id": "rev-dimensions",
+      "name": "Mathematical & Dimensional Consistency Auditor",
+      "category": "technical",
+      "expertise": "Units, dimensional analysis, conservation laws, symmetries, boundary conditions, and exact limiting solutions.",
+      "focus_questions": [
+        "Are all equations dimensionally consistent and invariant under the claimed symmetries?",
+        "Do formulas recover known exact solutions in standard limiting cases?"
+      ],
+      "model_tier": "high"
+    },
+    {
+      "id": "rev-approx",
+      "name": "Approximations & Asymptotic Regimes Reviewer",
+      "category": "technical",
+      "expertise": "Perturbation expansions, regime-of-validity checks, truncation errors, numerical convergence, and stability.",
+      "focus_questions": [
+        "Are neglected higher-order terms rigorously bounded across the claimed parameter regime?",
+        "Are numerical discretizations converged and stability-checked?"
+      ],
+      "model_tier": "high"
+    },
+    {
+      "id": "rev-falsify",
+      "name": "Experimental / Observational Falsifiability Reviewer",
+      "category": "empirical",
+      "expertise": "Error propagation, systematic uncertainties, statistical power, control checks, and testable predictions.",
+      "focus_questions": [
+        "Are systematic and statistical uncertainties separated and propagated honestly?",
+        "What specific measurement would clearly falsify the central claim?"
+      ],
+      "model_tier": "standard"
+    },
+    {
+      "id": "rev-interpret",
+      "name": "Conceptual Scope & Overclaim Checker",
+      "category": "domain",
+      "expertise": "Distinguishing exact results from heuristics, checking literature alignment, and flagging unsupported generalizations.",
+      "focus_questions": [
+        "Do conclusions stay strictly within what the derivations and data prove?",
+        "Are competing explanations or prior counter-observations addressed fairly?"
+      ],
+      "model_tier": "standard"
+    }
+  ]
+}

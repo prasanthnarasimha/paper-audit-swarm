@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paper Walkthrough &amp; Audit</title>
+  <meta name="description" content="Self-sufficient phased walkthrough, configurable expert review, and forensic failure-mode audit." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d4e89'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='36' fill='%23ffffff'%3E%E2%88%80%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="./assets/style.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('paper-audit-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (saved === 'light' || saved === 'dark') ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <div id="file-notice" class="file-notice" role="alert" hidden>
+    <strong>Local filesystem notice:</strong> This site was opened directly via the <code>file:</code> protocol, where browsers block relative <code>fetch()</code> requests. To preview locally, run
+    <code>node scripts/serve_docs.js</code> and open <code>http://localhost:8000</code>, or view the published GitHub Pages site.
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="icon-btn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+        <span aria-hidden="true">&#9776;</span>
+      </button>
+      <a class="brand" href="#/">
+        <span class="brand-mark" aria-hidden="true">&#8704;</span>
+        <span class="brand-title">Paper Walkthrough</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <button id="theme-toggle" class="icon-btn theme-btn" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+        <span id="theme-icon" aria-hidden="true">&#9790;</span>
+        <span id="theme-label" class="theme-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="Site navigation">
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+    </aside>
+
+    <main class="main">
+      <div class="main-inner">
+        <article id="content" class="doc" aria-live="polite">
+          <p class="loading">Loading walkthrough&hellip;</p>
+        </article>
+        <nav id="pager" class="pager" aria-label="Page navigation"></nav>
+        <footer class="site-footer">
+          <p>Zero-build static site &middot; Markdown rendered with Marked, KaTeX, and Mermaid.</p>
+        </footer>
+      </div>
+    </main>
+
+    <aside id="toc-aside" class="toc-aside" aria-label="On this page">
+      <div class="toc-sticky">
+        <h2 class="toc-heading">On this page</h2>
+        <nav id="toc-nav" class="toc-nav"></nav>
+      </div>
+    </aside>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>

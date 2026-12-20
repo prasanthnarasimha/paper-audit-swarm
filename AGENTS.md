@@ -1,0 +1,100 @@
+# AI Orchestrator Playbook (`AGENTS.md`)
+
+Read this file and `config/evaluation.json` **before doing any work**. Follow every rule below strictly so the entire walkthrough, review panel, failure-mode audit, optional formal/code audit, and GitHub Pages site stay accurate, uniform, and context-safe.
+
+---
+
+## 1. Initialization & Configuration
+
+1. Read **`config/evaluation.json`** and validate all active settings:
+   - `paper`: PDF path, domain, `max_pages_per_subchunk` (default `55`), `visual_png_verification`.
+   - `audience`: assumed background, self-sufficiency standard (define every non-elementary term on first use).
+   - `review_panel`:
+     - Load the active preset from `config/reviewers/<preset>.json`.
+     - If `include_philosophy` is `false`, **exclude** every reviewer whose `category` is `"philosophical"` (keep all `"technical"`, `"empirical"`, `"systems"`, `"security"`, `"foundational"` reviewers explicitly enabled or listed in `extra_reviewers`).
+     - Apply `disabled_reviewers` removals and append `extra_reviewers` (each with `id`, `name`, `category`, `expertise`, `focus_questions`, `model_tier`).
+     - Guarantee **at least 1 technical reviewer** remains active so genuine errors are always audited.
+   - `failure_analysis`: **Enabled by default even when philosophy is off.** Every phase produces a self-contained failure-mode ledger (`F<p>.1`–`F<p>.k`).
+   - `formal_verification`: If `enabled: false`, omit all formal-audit pages and formal-verdict boxes/columns cleanly. If `enabled: true`, activate `formal-graph-builder` and `formal-analyzer`, keep **prose verdict strictly decoupled from formal/code verdict** (*Two-Proof Split*), and publish a standalone `docs/formal-verdict.md` if `publish_standalone_verdict: true`.
+   - `orchestration`: Honor `model_policy` (never switch models without user approval), `pause_after_primer`, `pause_for_compact_between_phases`, and `independent_qa_reviewer`.
+
+2. **Split the PDF first** (do not load the entire PDF into context at once):
+   - Inspect the Table of Contents (first/last ~12 pages) to map exact 1-indexed chapter/section boundaries and shared boundary pages.
+   - Write a chapter JSON map if needed and run:
+     ```bash
+     python3 scripts/split_pdf.py --input "<pdf_path>" --output paper/parts --mode chapters --chapters-json scratch/chapters.json
+     ```
+     (Or `--mode chunks --chunk-size 50` if the paper has no chapters.)
+   - Reconcile total PDF pages across `paper/parts/` and verify shared boundary pages are **never** double-counted in the walkthrough.
+
+3. **If `formal_verification.enabled` is `true`:**
+   - Run `python3 scripts/build_formal_graph.py` first against `formal_verification.repo_path` and `formal_verification.target_entry` to produce `formal_graph.json` and `docs/formal-graph.md`.
+
+---
+
+## 2. Phase 0 (Primer & Plan) — Always Wait for Approval
+
+1. Populate `docs/plan.md` from `templates/plan.template.md` with the complete part/chapter inventory, dependency Mermaid diagram, locked canonical template rules, active reviewer roster, and phased roadmap.
+2. Build `docs/phase-00-primer.md` from `templates/phase-00-primer.template.md`:
+   - **Section 0 (Self-Sufficient Foundations):** Define every prerequisite term assumed by the paper's introduction without leaving unstated jargon.
+   - High-level map of main theorems/claims, notation glossary, external/companion dependencies, and 3–5 self-check questions with collapsible `<details>` answers.
+3. Update `docs/index.md` and `docs/assets/app.js`, run `node scripts/validate_site.js`, and **STOP for user approval** before building Phase 1.
+
+---
+
+## 3. Permanent Per-Phase Cycle (Phases `1 … N`)
+
+Run **strictly ONE phase at a time**. Never open PDFs from future phases.
+
+1. **Checkpoint (`/compact`):** Ask user approval before compacting the main thread between phases.
+2. **Extract & Synthesize Walkthrough (`docs/phase-XX-<slug>.md`):**
+   - If a phase exceeds `max_pages_per_subchunk` (e.g., >100 unique pp.), split into sequential ~45–65 pp. sub-blocks assigned to parallel extractor workers storing scratch notes in `scratch/`.
+   - **Visual Verification Rule:** Render key equation/table/figure pages with:
+     ```bash
+     python3 scripts/render_pages.py --pdf paper/parts/<part>.pdf --pages <list> --dpi 150 --out scratch/pngs
+     ```
+     Use 300-dpi crops for subscripts, exponents, vincula, and dense notation so OCR artifacts never become false-positive "typos".
+   - Follow `templates/phase-walkthrough.template.md` (*Active Interfaces* at top, concrete toy examples, *Handoff Summary* + `<details>` self-check Q&As at bottom).
+3. **Configurable Reviewer Debate (`docs/phase-XX-debate.md`):**
+   - Use `prompts/worker-review-council.md` and `templates/phase-debate.template.md`.
+   - **Cumulative Memory Rule:** Every active reviewer loads ALL prior `docs/phase-01..(<p>-1)-debate.md`, ALL prior `docs/phase-01..(<p>-1)-failure-analysis.md`, and (if enabled) prior `docs/formal-audit-*.md` so risk IDs (`F1.1`, `F2.1`, …) stay tracked continuously.
+   - **Anti-Loop Rule:** Reviewers reply **only** to `@coordinator` (never peer-to-peer). Run `review_panel.rounds` rounds (default `2`: Round 1 opening audits, Round 2 rebuttals/concessions/final verdicts/falsification tests).
+   - **Silent-Parking Safeguard:** After broadcasting to N reviewers, inspect worker status; immediately re-ping any reviewer whose state is idle/waiting with no post after the wave broadcast.
+4. **Self-Contained Failure-Mode Analysis (`docs/phase-XX-failure-analysis.md`):**
+   - **ALWAYS mandatory**, even with `review_panel.preset = "minimal-technical"` and `include_philosophy = false`.
+   - Follow `templates/phase-failure-analysis.template.md` (**Parts A–D**): Seam Continuity Tracker, Blast-Radius Mermaid DAG, Canonical Ledger `F<p>.1–k` (each with plain-English concept + toy example, exact anchors, failure mechanism, severity, verification gate), Summary Table (+ Formal Verdict columns if formal verification is enabled).
+5. **Optional Formal Verification / Code Audit (`docs/formal-audit-phase-XX.md`):**
+   - Run ONLY if `formal_verification.enabled` is `true`.
+   - Use `prompts/worker-formal-verifier.md` and `templates/formal-audit.template.md` (5-section template with Static-Scan vs. Live-Build Caveat box, 5-category verdict table, 1-to-1 Clash D probe answers, uniform 5-column risk table, exact 1-based line citations verified directly from source/git).
+   - Track exact **errata/corrections** openly if a later phase corrects an earlier audit finding — never silently overwrite history.
+6. **Publish, Automated QA & Independent Sign-Off:**
+   - Update `docs/plan.md`, `docs/index.md`, and `docs/assets/app.js` (canonical single-line relative nav bar, **zero `file://` URLs**).
+   - Run `node scripts/validate_site.js --strict-templates` — must report **`0` errors**.
+   - Run an independent `reviewer` worker (`prompts/worker-core-roles.md`) to spot-check PDFs/PNGs, exact citations, tallies, and rendering hygiene, returning **`APPROVED (0 defects)`** before asking the user to approve and `/compact`.
+
+---
+
+## 4. Post-Phase-`N` Final One-Shot Forensic Audit
+
+After all `N` phases are approved:
+
+1. **Master Evidence Dossier (`scratch/postN_risk_dossier.md`):** Reconcile every single risk `F1.1–FN.k`, total citation/dependency counts, and (if formal verification is enabled) the full trust base, verbatim top-level statement fidelity, escape-hatch/cycle scan, and honest limitations.
+2. **3-Pass Final Adjudication Symposium (`prompts/worker-post-capstone.md`):**
+   - **Pass 1 (`PostN-R1`):** Every active reviewer audits **every concern they raised across Phases `1..N`** (`AGREE` / `PARTIAL` / `DISAGREE` on whether it is resolved — directly, via refactor, left open, or omitted), casts initial verdict(s) (decoupled Prose vs. Formal/Code if enabled), and rules `YES`/`NO` on whether any **genuine fatal flaw or mistake** survived.
+   - **Pass 2 (`PostN-Formal-Response`, if formal verification enabled):** `formal-analyzer` answers every reviewer challenge with exact 1-based line evidence and candid concessions (non-constructivity, omitted apps, static-scan vs. live-build gap, Two-Proof Split).
+   - **Pass 3 (`PostN-R2`):** Reviewers record concessions/dissents and lock final verdicts + 1-sentence capstone quotes.
+3. **Single-Source-of-Truth Spec (`scratch/standardization_spec.md`):** Freeze exact final tallies, nav bar, per-phase counts, and primary citations *before* writing capstones or retrofitting earlier docs in parallel (strictly disjoint file ownership!).
+4. **Publish Capstone Deliverables:**
+   - `docs/final-forensic-audit.md` (`templates/final-forensic-audit.template.md`).
+   - `docs/formal-verdict.md` (`templates/formal-verdict.template.md`, only when `formal_verification.enabled` and `publish_standalone_verdict` are `true`).
+   - Run `node scripts/validate_site.js --strict-templates` (**`0` errors**) and final independent `reviewer` sign-off (**`APPROVED`, `0` defects**).
+
+---
+
+## 5. Non-Negotiable Hygiene Rules
+
+- **Zero `file://` URLs** inside `docs/` or `README.md` (use strictly relative Markdown links).
+- **Math & Mermaid safety:** Quote Mermaid node labels containing `(`, `)`, `<`, `>`, or brackets; avoid unsupported Unicode macros inside KaTeX (wrap Unicode symbols in `\text{...}`); never leave unbalanced `<details>`, odd backticks, or unclosed `$$`/`$`.
+- **Never commit or push** to git unless the user explicitly asks.
+- **Keep active swarms/servers alive** until the user declares the project finished.
+- **Provenance honesty:** If reviewers are added retroactively to earlier phases, preserve the original count in a footnote and mark retrospective entries with `*`.

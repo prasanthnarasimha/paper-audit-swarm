@@ -1,0 +1,35 @@
+{
+  "preset": "custom",
+  "description": "Copy and rename this file (e.g., my-domain.json), add your reviewers, and set review_panel.preset in config/evaluation.json.",
+  "verdict_scale": [
+    "Accept",
+    "Conditional Accept",
+    "Suspend Judgment",
+    "Reject — Scope / Method Gap",
+    "Reject — Potential Flaw"
+  ],
+  "reviewers": [
+    {
+      "id": "rev-domain-expert",
+      "name": "Domain Specialist Name",
+      "category": "domain",
+      "expertise": "Describe exact technical or domain expertise (e.g., zero-knowledge cryptography, macroeconometrics, protein folding, legal reasoning).",
+      "focus_questions": [
+        "First concrete audit question this reviewer checks in every phase.",
+        "Second concrete falsification or verification question."
+      ],
+      "model_tier": "high"
+    },
+    {
+      "id": "rev-methods-auditor",
+      "name": "Methodology & Failure-Mode Auditor",
+      "category": "technical",
+      "expertise": "Checks assumptions, proofs/derivations, statistical validity, boundary cases, and external citation reliability.",
+      "focus_questions": [
+        "Which hidden assumption or external dependency poses the largest failure risk?",
+        "What concrete toy example or edge case tests this phase's main claim?"
+      ],
+      "model_tier": "high"
+    }
+  ]
+}

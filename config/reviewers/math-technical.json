@@ -1,0 +1,68 @@
+{
+  "preset": "math-technical",
+  "description": "5 pure-mathematics technical specialists (zero philosophy) for deep proof audits.",
+  "verdict_scale": [
+    "Accept",
+    "Conditional Accept",
+    "Suspend Judgment",
+    "Reject as Constructive Proof",
+    "Reject — Potential Flaw"
+  ],
+  "reviewers": [
+    {
+      "id": "rev-analysis",
+      "name": "Analysis & Quantitative Estimates",
+      "category": "technical",
+      "expertise": "Inequalities, asymptotics, limit exchanges, measure/integration, uniform convergence, explicit error terms, and probabilistic bounds.",
+      "focus_questions": [
+        "Are all limit exchanges, dominated/uniform convergence hypotheses, and implicit constants rigorously justified?",
+        "Do exponents, signs, and scale ladders stay consistent from lemma to theorem?"
+      ],
+      "model_tier": "high"
+    },
+    {
+      "id": "rev-algebra-geom",
+      "name": "Algebra, Geometry & Structural Maps",
+      "category": "technical",
+      "expertise": "Algebraic structures, group actions, morphisms, cohomology/duality, exact sequences, dimension counts, and geometric degenerations.",
+      "focus_questions": [
+        "Are all maps well-defined, functorial where claimed, and checked at bad/degenerate/low-characteristic cases?",
+        "Are direct-sum decompositions, bases, and dualities preserved without silent enlargement?"
+      ],
+      "model_tier": "high"
+    },
+    {
+      "id": "rev-logic-quant",
+      "name": "Logic, Set-Theoretic & Quantifier Hygiene",
+      "category": "foundational",
+      "expertise": "Binder order, universe/smallness caps, internal vs. external sets (if nonstandard), axiom usage, and acyclicity of deferrals.",
+      "focus_questions": [
+        "Could any quantifier swap, proper-class bundling, or internal/external leak invalidate a deduction?",
+        "Is the dependency DAG of forward and backward citations strictly acyclic?"
+      ],
+      "model_tier": "high"
+    },
+    {
+      "id": "rev-effectivity",
+      "name": "Explicit Constants & Effectivity",
+      "category": "technical",
+      "expertise": "Computable bounds, halting/termination arguments, strict vs. weak inequalities in algorithms, and finite-case numerical checks.",
+      "focus_questions": [
+        "Are claimed algorithms guaranteed to halt with strict inequalities and explicit computable error bounds?",
+        "Do small concrete examples numerically confirm the general formula?"
+      ],
+      "model_tier": "standard"
+    },
+    {
+      "id": "rev-citations",
+      "name": "Citations & Companion-Paper Auditor",
+      "category": "technical",
+      "expertise": "External literature verification, hypothesis matching when invoking cited theorems, and tracking unrefereed companion black boxes.",
+      "focus_questions": [
+        "Do all invoked external theorems satisfy their exact published hypotheses (including edge parameters)?",
+        "Which unrefereed companion preprints remain single-pier dependencies?"
+      ],
+      "model_tier": "standard"
+    }
+  ]
+}

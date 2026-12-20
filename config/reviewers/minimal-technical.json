@@ -1,0 +1,37 @@
+{
+  "preset": "minimal-technical",
+  "description": "Lightweight default panel: 2 rigorous technical reviewers with zero philosophical overhead. Catches actual errors, hidden assumptions, missing cases, and unverified dependencies.",
+  "verdict_scale": [
+    "Accept",
+    "Conditional Accept",
+    "Suspend Judgment",
+    "Reject — Methodological / Scope Gap",
+    "Reject — Potential Flaw"
+  ],
+  "reviewers": [
+    {
+      "id": "rev-rigor",
+      "name": "Technical Rigor & Derivations Auditor",
+      "category": "technical",
+      "expertise": "Line-by-line checking of definitions, lemmas, equations, quantifier order, scaling constants, edge cases, and internal logical consistency across chapters.",
+      "focus_questions": [
+        "Does every step follow logically from explicitly stated hypotheses and previously proved lemmas?",
+        "Are all quantifier orders, uniformity claims, signs, exponents, and boundary cases verified against the rendered PDF?",
+        "Are overloaded symbols, hidden deferrals, or circular forward references present?"
+      ],
+      "model_tier": "high"
+    },
+    {
+      "id": "rev-skeptic",
+      "name": "Adversarial Skeptic & Dependency Auditor",
+      "category": "technical",
+      "expertise": "Hunting counterexamples, weakened hypotheses, external/unrefereed citation risks, statistical/numerical fragility, and falsifiable failure modes.",
+      "focus_questions": [
+        "What minimal counterexample or edge case (small n, degenerate inputs, boundary parameters) could break each claim?",
+        "Which external papers, datasets, or companion preprints act as unverified single points of failure?",
+        "What concrete, falsifiable test would refute the key claim of this phase?"
+      ],
+      "model_tier": "high"
+    }
+  ]
+}

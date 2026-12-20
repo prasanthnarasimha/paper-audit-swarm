@@ -1,0 +1,52 @@
+{
+  "$schema": "./evaluation.schema.json",
+  "paper": {
+    "title": "REPLACE WITH PAPER TITLE",
+    "authors": "REPLACE WITH AUTHORS",
+    "domain": "mathematics",
+    "pdf_path": "paper/REPLACE_WITH_PAPER.pdf",
+    "parts_dir": "paper/parts",
+    "split_mode": "auto",
+    "max_pages_per_subchunk": 55,
+    "visual_png_verification": true
+  },
+  "audience": {
+    "assumed_background": "General technical maturity in the paper's broad field; zero unstated specialized prerequisites.",
+    "self_sufficient": true,
+    "define_jargon_on_first_use": true
+  },
+  "review_panel": {
+    "preset": "minimal-technical",
+    "include_philosophy": false,
+    "rounds": 2,
+    "cumulative_memory": true,
+    "extra_reviewers": [],
+    "disabled_reviewers": []
+  },
+  "failure_analysis": {
+    "enabled": true,
+    "plain_english_toy_examples": true,
+    "track_across_phases": true
+  },
+  "formal_verification": {
+    "enabled": false,
+    "mode": "none",
+    "repo_path": "",
+    "target_entry": "",
+    "publish_standalone_verdict": true,
+    "require_live_build_note": true
+  },
+  "orchestration": {
+    "execution_mode": "swarm_or_subagents",
+    "model_policy": "user_specified",
+    "pause_after_primer": true,
+    "pause_for_compact_between_phases": true,
+    "independent_qa_reviewer": true
+  },
+  "site": {
+    "title": "Paper Walkthrough & Forensic Audit",
+    "subtitle": "Self-sufficient phased guide, configurable technical review, and failure-mode ledger.",
+    "github_pages_dir": "docs",
+    "enforce_canonical_templates": true
+  }
+}

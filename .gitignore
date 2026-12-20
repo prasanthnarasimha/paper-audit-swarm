@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Temporary extraction / visual verification artifacts
+scratch/
+*.tmp
+
+# Node / OS
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Generated heavy graphs (keep docs/*.md committed)
+# Uncomment if your formal graph JSON exceeds GitHub size limits:
+# formal_graph.json
